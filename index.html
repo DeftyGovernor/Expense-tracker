@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Track expenses, income, and budgets in Naira. A full personal finance dashboard." />
+  <title>Finance Tracker — Expenses, Income & Budget</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- Header -->
+    <header class="app-header">
+      <h1>Finance Tracker</h1>
+      <p>Take control of every naira</p>
+    </header>
+
+    <!-- =============== DASHBOARD TAB =============== -->
+    <div class="tab-view active" id="tab-dashboard">
+
+      <!-- Summary Cards -->
+      <div class="summary-grid">
+        <div class="summary-card summary-income" id="summary-income-card">
+          <div class="summary-icon">💰</div>
+          <div class="summary-details">
+            <span class="summary-label">Total Income</span>
+            <span class="summary-value" id="dash-total-income">₦0.00</span>
+          </div>
+        </div>
+        <div class="summary-card summary-expense" id="summary-expense-card">
+          <div class="summary-icon">💸</div>
+          <div class="summary-details">
+            <span class="summary-label">Total Expenses</span>
+            <span class="summary-value" id="dash-total-expenses">₦0.00</span>
+          </div>
+        </div>
+        <div class="summary-card summary-savings" id="summary-savings-card">
+          <div class="summary-icon">🏦</div>
+          <div class="summary-details">
+            <span class="summary-label">Savings</span>
+            <span class="summary-value" id="dash-savings">₦0.00</span>
+          </div>
+        </div>
+        <div class="summary-card summary-budget" id="summary-budget-card">
+          <div class="summary-icon">🎯</div>
+          <div class="summary-details">
+            <span class="summary-label">Budget Used</span>
+            <span class="summary-value" id="dash-budget-pct">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Spending Categories -->
+      <section class="card" id="dash-categories-card">
+        <div class="card-header">
+          <span class="card-title">Top Spending Categories</span>
+          <span class="card-subtitle" id="dash-cat-month">This Month</span>
+        </div>
+        <div class="category-bars" id="dash-category-bars">
+          <div class="empty-state mini">
+            <div class="empty-text">No expense data yet</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cash Flow Chart -->
+      <section class="card" id="dash-cashflow-card">
+        <div class="card-header">
+          <span class="card-title">Cash Flow Trend</span>
+          <span class="card-subtitle">Last 6 Months</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="cashflow-chart" width="500" height="220"></canvas>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- =============== EXPENSES TAB =============== -->
+    <div class="tab-view" id="tab-expenses">
+
+      <!-- Add Expense Card -->
+      <section class="card" id="add-expense-card">
+        <div class="form-title">New Expense</div>
+
+        <div class="form-group">
+          <label for="expense-name">Expense Name</label>
+          <input type="text" id="expense-name" placeholder="e.g. Jollof Rice, Uber, Data" autocomplete="off" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="expense-amount">Amount</label>
+            <div class="input-with-prefix">
+              <span class="prefix">₦</span>
+              <input type="number" id="expense-amount" placeholder="0.00" min="0" step="0.01" autocomplete="off" />
+            </div>
+          </div>
+          <div class="form-group flex-1">
+            <label for="expense-category">Category</label>
+            <div class="select-wrapper">
+              <select id="expense-category">
+                <!-- Options injected by JS -->
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btn-add-expense" type="button">
+          <span class="btn-icon">+</span> Add Expense
+        </button>
+      </section>
+
+      <!-- Expense Filters -->
+      <div class="filter-bar" id="expense-filter-bar">
+        <button class="filter-chip active" data-filter="all">All</button>
+        <!-- Dynamic category chips injected by JS -->
+      </div>
+
+      <!-- Total Bar -->
+      <div class="total-bar">
+        <span class="total-label">Total Spent</span>
+        <span class="total-amount" id="total-amount">₦0.00</span>
+      </div>
+
+      <!-- Expense List -->
+      <section class="card" id="expense-list-card">
+        <div class="list-header">
+          <span class="list-title">Recent Expenses</span>
+          <span class="item-count" id="expense-item-count">0 items</span>
+        </div>
+        <ul class="expense-list" id="expense-list">
+          <!-- Items rendered by JS -->
+        </ul>
+      </section>
+
+    </div>
+
+    <!-- =============== INCOME TAB =============== -->
+    <div class="tab-view" id="tab-income">
+
+      <!-- Add Income Card -->
+      <section class="card" id="add-income-card">
+        <div class="form-title">New Income</div>
+
+        <div class="form-group">
+          <label for="income-source">Source Name</label>
+          <input type="text" id="income-source" placeholder="e.g. Company Salary, Freelance Work" autocomplete="off" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="income-amount">Amount</label>
+            <div class="input-with-prefix">
+              <span class="prefix">₦</span>
+              <input type="number" id="income-amount" placeholder="0.00" min="0" step="0.01" autocomplete="off" />
+            </div>
+          </div>
+          <div class="form-group flex-1">
+            <label for="income-type">Type</label>
+            <div class="select-wrapper">
+              <select id="income-type">
+                <option value="salary">💼 Salary</option>
+                <option value="business">🏪 Business</option>
+                <option value="side-hustle">⚡ Side Hustle</option>
+                <option value="other">📦 Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary btn-income" id="btn-add-income" type="button">
+          <span class="btn-icon">+</span> Add Income
+        </button>
+      </section>
+
+      <!-- Income Total Bar -->
+      <div class="total-bar total-bar-income">
+        <span class="total-label">Total Income</span>
+        <span class="total-amount total-income-amount" id="total-income">₦0.00</span>
+      </div>
+
+      <!-- Income List -->
+      <section class="card" id="income-list-card">
+        <div class="list-header">
+          <span class="list-title">Recent Income</span>
+          <span class="item-count" id="income-item-count">0 items</span>
+        </div>
+        <ul class="expense-list" id="income-list">
+          <!-- Items rendered by JS -->
+        </ul>
+      </section>
+
+    </div>
+
+    <!-- =============== BUDGET TAB =============== -->
+    <div class="tab-view" id="tab-budget">
+
+      <!-- Monthly Budget Setting -->
+      <section class="card" id="budget-settings-card">
+        <div class="form-title">Monthly Budget</div>
+        <div class="budget-month-selector">
+          <button class="btn-icon-only" id="btn-prev-month" aria-label="Previous month">‹</button>
+          <span class="budget-month-label" id="budget-month-label">June 2026</span>
+          <button class="btn-icon-only" id="btn-next-month" aria-label="Next month">›</button>
+        </div>
+
+        <div class="form-group">
+          <label for="budget-total-limit">Total Monthly Limit</label>
+          <div class="input-with-prefix">
+            <span class="prefix">₦</span>
+            <input type="number" id="budget-total-limit" placeholder="e.g. 150000" min="0" step="100" autocomplete="off" />
+          </div>
+        </div>
+
+        <button class="btn-primary btn-budget" id="btn-save-budget" type="button">
+          Save Budget
+        </button>
+      </section>
+
+      <!-- Budget Overview -->
+      <section class="card" id="budget-overview-card">
+        <div class="card-header">
+          <span class="card-title">Budget vs Actual</span>
+          <span class="card-subtitle" id="budget-overview-month">June 2026</span>
+        </div>
+
+        <!-- Total Budget Progress -->
+        <div class="budget-total-progress" id="budget-total-progress">
+          <div class="budget-progress-header">
+            <span class="budget-progress-label">Overall Spending</span>
+            <span class="budget-progress-values" id="budget-total-values">₦0 / ₦0</span>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="budget-total-fill" style="width: 0%"></div>
+          </div>
+          <span class="budget-progress-pct" id="budget-total-pct">0%</span>
+        </div>
+
+        <div class="budget-divider"></div>
+
+        <!-- Category Budgets -->
+        <div class="form-title" style="margin-top: 8px;">Category Budgets</div>
+        <div class="category-budgets" id="category-budgets">
+          <!-- Dynamic per-category budget inputs & progress bars -->
+        </div>
+      </section>
+
+    </div>
+
+    <!-- =============== BOTTOM NAV =============== -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="nav-item active" data-tab="tab-dashboard" id="nav-dashboard">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" data-tab="tab-expenses" id="nav-expenses">
+        <span class="nav-icon">💸</span>
+        <span class="nav-label">Expenses</span>
+      </button>
+      <button class="nav-item" data-tab="tab-income" id="nav-income">
+        <span class="nav-icon">💰</span>
+        <span class="nav-label">Income</span>
+      </button>
+      <button class="nav-item" data-tab="tab-budget" id="nav-budget">
+        <span class="nav-icon">🎯</span>
+        <span class="nav-label">Budget</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- Custom Category Modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="modal-custom-category">
+      <div class="modal-header">
+        <span class="modal-title">Add Custom Category</span>
+        <button class="modal-close" id="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="form-group">
+        <label for="custom-category-name">Category Name</label>
+        <input type="text" id="custom-category-name" placeholder="e.g. Groceries, Gym" autocomplete="off" />
+      </div>
+      <button class="btn-primary" id="btn-save-category" type="button">Add Category</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
